@@ -1,3 +1,5 @@
+# CMakeLists.txt (top level)
+# Builds the pathfinder library layers, the command-line program and the tests.
 cmake_minimum_required(VERSION 3.20)
 project(pathfinder LANGUAGES CXX)
 
@@ -21,10 +23,10 @@ FetchContent_Declare(json
   DOWNLOAD_EXTRACT_TIMESTAMP TRUE)
 FetchContent_MakeAvailable(json)
 
-add_executable(pathfinder src/main.cpp)
-target_link_libraries(pathfinder PRIVATE nlohmann_json::nlohmann_json)
+# Layers, lowest first. Each layer may only depend on the ones above it here.
+add_subdirectory(src/core)   # pathfinder::core  grid + search, no dependencies
+add_subdirectory(src/io)    # pathfinder::io    map files; the only user of JSON
+add_subdirectory(src/app)    # pathfinder        command-line program
 
 enable_testing()
-add_executable(smoke_test tests/smoke_test.cpp)
-target_link_libraries(smoke_test PRIVATE nlohmann_json::nlohmann_json)
-add_test(NAME smoke_test COMMAND smoke_test)
+add_subdirectory(tests)
