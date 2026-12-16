@@ -651,3 +651,66 @@ It noted that the edge cases E2, E5, E6 and E22 need the `--start`,
 ### Personal Takeaway
 
 Housekeeping task to make sure the AI log is updated while having more test scripts that I can test it out myself after reading the code and going through what the AI has written
+
+
+---
+
+## Entry 13
+
+### Prompt
+
+```
+So I'll go through the let's go through the code and results. Right, this is the first prototype that has been run, and you said that it's working. So I want to analyze what the result is. For example, I run through the run samples.sh to see how it's going. I mean, it print out the map, which is pretty cool to see. But I wonder if there is a better visualizations to print it out. And then can you make the printout of the printout looks more colorful, like using color or bold, so make sure that it's easier to view like different test runs, as well as like how it display on like the map. And then as well as I want to have, when it prints out the path, right, it also print out a illustration of the path of text, so that it's easier to analyze, then rather than just having a bunch of coordinates. I want to see it in the map, like drawing out the path it would take, and etc. So can you help me do that? And then for error or exit code, just have red, and if it pass, have green color for the font on the terminals. And then other than that, for your questions, tile 0, keep it as a wall, but like have just stick with the assumption. Don't try to deviate from it, but have different. Again, you already had done it, but it's good to have samples that able to we can analyze and see where it does. Also, give me a next steps of what do you think we should do next. I think what I should do next is review the code, make sure everything is correct, review the example, review the tests, and make sure that I read all of them and understand what you're doing, and make sure that everything is good. And then if we have time, we can move into making sure that everything looks nice, and then we can talk about the optional requirement for multiple path solving thing. I already commit, so don't worry about commit or push. I already have it.
+```
+
+### AI answer
+
+**Renderer.** The AI rewrote it as `render_map`:
+
+- Each tile is two characters wide, so the map looks roughly square.
+- Ground is `·`, a wall is `██`, and S and T are coloured blocks.
+- The path is drawn as one joined line of box-drawing characters (`─ │ ┌ ┐ └ ┘`).
+- There is a tens ruler and a units ruler for x.
+- Colours appear only when the output is a terminal, and `NO_COLOR` turns them
+  off.
+
+It also added `describe_moves`, which prints the path as grouped moves, for
+example `→15 ↓20 →2 ↑20 →14`.
+
+**Status lines.**
+
+- "path found: N steps" is green.
+- Errors and "no path" are red, with a message that says whether the map was
+  rejected or the target is unreachable.
+
+**Runner.** `run_samples.sh` now does three more things:
+
+- Prints a bold header for each map.
+- Shows each exit code in green (0) or red (1 or 2), with its meaning.
+- Ends with a summary line.
+
+**New sample.** Minh kept A2 (`0` is a wall). The AI added
+`zero_tile_blocks.json`, where a `0` tile plugs the near gap in a wall. The
+program finds 71 steps, and an independent Python BFS agrees. With `0` as
+ground the answer would be 31 steps.
+
+**Fixes and checks.**
+
+- It fixed "1 steps" to "1 step".
+- It updated `test_render`: exact output, the colour switch, and the move
+  summary.
+- CTest reported 4 of 4 tests passed.
+- The runner reported 13 maps: 5 with a path found, 8 rejected or with no
+  path, all as expected.
+
+**Next steps.** It agreed with Minh's order:
+
+1. Review the code, tests and samples.
+2. Write the D7 command-line flags. Without them, E2, E5, E6 and E22 cannot be
+   run, and the PDF's "user-defined or random" requirement is not met.
+3. Final README and screenshots.
+4. Optional multi-unit support, only if time is left.
+
+### Personal Takeaway
+
+Making the UI to look better visually to check for output and any errors made by AI session. Also, discuss next steps.

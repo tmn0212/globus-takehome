@@ -1,6 +1,7 @@
 // render.hpp
 // IO layer. Draws a map, and optionally a path on it, as text for the
-// terminal, so a run can be checked by eye.
+// terminal so a run can be checked by eye. Colour is optional so the same
+// output can go to a file or a test without escape codes.
 #pragma once
 
 #include <optional>
@@ -12,11 +13,17 @@
 
 namespace pathfinder::io {
 
-/// Returns the map as text, one line per row, with x and y rulers.
-///   .  ground     #  wall     *  path     S  start     T  target
-/// start and target are drawn when given; path tiles are drawn under them.
-std::string render_ascii(const core::Grid& grid, const core::Path* path = nullptr,
-                         std::optional<core::Position> start = std::nullopt,
-                         std::optional<core::Position> target = std::nullopt);
+/// Returns the map as text, one line per row, with x and y rulers. Each tile
+/// is two characters wide so the map looks roughly square in a terminal.
+///   ·  ground   ██ wall   S start   T target
+///   ─ │ ┌ ┐ └ ┘  the path, drawn as a continuous line
+/// If color is true, ANSI colour codes are added.
+std::string render_map(const core::Grid& grid, const core::Path* path,
+                       std::optional<core::Position> start,
+                       std::optional<core::Position> target, bool color);
+
+/// Summarises a path as runs of moves, e.g. "→19 ↓16 →19 ↑16".
+/// Returns an empty string for a path with fewer than two positions.
+std::string describe_moves(const core::Path& path);
 
 }  // namespace pathfinder::io

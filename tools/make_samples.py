@@ -91,6 +91,19 @@ def wide_40x32():
     return rows_of(g)
 
 
+def zero_tile_blocks():
+    """Shows assumption A2: tile 0 is a wall. A wall at x=16 has two gaps. The
+    near gap (y=5) is plugged with a 0 tile, so the unit must use the far gap
+    (y=25): 71 steps. If 0 were ground the answer would be 31."""
+    g = blank()
+    for y in range(32):
+        if y not in (5, 25):
+            put(g, 16, y, "#")
+    put(g, 16, 5, "0")
+    put(g, 0, 5, "S"); put(g, 31, 5, "T")
+    return rows_of(g)
+
+
 def main():
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "samples")
     good = {
@@ -101,6 +114,7 @@ def main():
         "wide_40x32.json": wide_40x32(),
     }
     docs = {name: to_riskylab(rows) for name, rows in good.items()}
+    docs["zero_tile_blocks.json"] = to_riskylab(zero_tile_blocks(), {"0": 0})
 
     # Broken maps: each must be rejected with exit code 1.
     g = blank(); put(g, 0, 0, "S"); put(g, 5, 5, "T"); put(g, 3, 1, "?")

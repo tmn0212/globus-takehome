@@ -22,9 +22,27 @@ ctest --test-dir build --output-on-failure
 ./build/src/app/pathfinder samples/take_home_project.json
 ```
 
-The program draws the map with the path on it, then prints the number of
-steps and the path as `(x,y)` positions, from start to target. x is the column and y is the row, counted from the
+The program draws the map with the path on it. It then prints three things:
+
+- The number of steps.
+- The moves, grouped by direction, for example `→15 ↓20 →2 ↑20 →14`.
+- The path as `(x,y)` positions, from start to target. x is the column and y is the row, counted from the
 top-left corner.
+
+Example output, for `samples/zero_tile_blocks.json` (some rows cut):
+
+```
+    0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
+  5 S─────────────────────────────┐ ██┌───────────────────────────T
+  6 · · · · · · · · · · · · · · · │ ██│ · · · · · · · · · · · · · ·
+ 25 · · · · · · · · · · · · · · · └───┘ · · · · · · · · · · · · · ·
+path found: 71 steps
+moves: →15 ↓20 →2 ↑20 →14
+```
+
+The symbols are `·` ground, `██` wall, `S` start, `T` target, and lines for
+the path. Colour is used when the output is a terminal. Set `NO_COLOR=1` to
+turn it off. The green and red status lines go to stdout and stderr.
 
 ## Exit codes
 
@@ -55,7 +73,7 @@ Every folder in the repo:
 | `include/pathfinder/core/` | Public headers of the core layer: `position.hpp`, `grid.hpp`, `bfs.hpp`. |
 | `include/pathfinder/io/` | Public headers of the io layer: `map_loader.hpp`, `render.hpp`. |
 | `src/core/` | `grid.cpp` and `bfs.cpp`. Links nothing. |
-| `src/io/` | `map_loader.cpp`, the only file that uses the JSON library, and `render.cpp`, which draws the map as text. |
+| `src/io/` | `map_loader.cpp`, the only file that uses the JSON library, and `render.cpp`, which draws the map and path in colour. |
 | `src/app/` | `main.cpp`, the command-line program. |
 | `tests/core/` | `test_grid.cpp`, `test_bfs.cpp`, and the `ascii_grid.hpp` helper. |
 | `tests/io/` | `test_map_loader.cpp`, `test_render.cpp`. |
@@ -105,7 +123,7 @@ CTest.
 | `test_grid` | Indexing, bounds, walls, a non-square map, bad sizes |
 | `test_bfs` | A hand-checked path, shortest length, detours, no path, start equals goal, endpoints on walls or outside the map, determinism |
 | `test_map_loader` | The example file, every tile code, layer choice, and each way a map can be broken |
-| `test_render` | The exact text drawn for a small map, with and without a path |
+| `test_render` | The exact text drawn for a small map, the colour switch, and the move summary |
 
 ## Sample maps
 
@@ -121,6 +139,7 @@ against an independent BFS written in Python.
 | `serpentine.json` | Walls with alternating gaps, forcing a zig-zag | 279 steps, exit 0 |
 | `wide_40x32.json` | Non-square map, one gap in a wall | 71 steps, exit 0 |
 | `walled_off.json` | Target sealed inside a ring of walls | no path, exit 2 |
+| `zero_tile_blocks.json` | A wall with two gaps. The near gap is plugged by tile `0`, which is a wall under A2, so the unit takes the far gap. | 71 steps, exit 0 |
 | `bad_unknown_value.json` | Tile value `7` | rejected, exit 1 |
 | `bad_two_starts.json` | Two start tiles | rejected, exit 1 |
 | `bad_too_small_16x16.json` | 16x16 map | rejected, exit 1 |
