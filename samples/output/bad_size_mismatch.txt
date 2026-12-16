@@ -1,0 +1,2 @@
+map error: layer data has 1023 tiles; a 32x32 map needs 1024
+exit code: 1

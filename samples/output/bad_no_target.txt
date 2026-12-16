@@ -1,0 +1,2 @@
+input error: map has no target tile (0.5); pass --target x,y
+exit code: 1

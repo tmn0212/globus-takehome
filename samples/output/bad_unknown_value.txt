@@ -1,0 +1,2 @@
+map error: unknown tile value 7 at (3, 1)
+exit code: 1

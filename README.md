@@ -204,9 +204,21 @@ CTest.
 | `test_cli` | Option parsing, bad command lines, off-map and wall positions, random picks |
 | `test_render` | The exact text drawn for a small map, the colour switch, and the move summary |
 
+## Screenshots
+
+| File | Shows |
+|---|---|
+| `docs/screenshots/run_samples.png` | `tools/run_samples.sh`: maps, paths and exit codes in colour |
+| `docs/screenshots/cli_demos.png` | `tools/run_cli_demos.sh`: the command-line edge cases |
+
+![run_samples](docs/screenshots/run_samples.png)
+![cli_demos](docs/screenshots/cli_demos.png)
+
 ## Sample maps
 
-`tools/run_samples.sh` runs every sample, or the ones you name. It prints the
+The output of every run is saved as plain text in `samples/output/`, one
+`.txt` file per map plus `cli_demos.txt`. `tools/run_samples.sh` runs every
+sample, or the ones you name. It prints the
 drawn map, the path and the exit code. The step counts below were checked
 against an independent BFS written in Python.
 

@@ -1,0 +1,2 @@
+map error: map is 16x16 tiles; the minimum is 32x32
+exit code: 1

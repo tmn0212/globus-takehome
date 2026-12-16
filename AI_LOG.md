@@ -1116,3 +1116,76 @@ It offered a single-header facade (`pathfinder/pathfinder.hpp`) as an option.
 ### Personal Takeaway
 
 looking at APIs styles and ways you can integrate as well as different options to render better
+
+
+---
+
+## Entry 22
+
+### Prompt
+
+```
+Okay, so I think we don't need to change how it render, and then we also don't need to change how the API templates work. I think it's clear enough. So yeah, we can start wrapping up. So how do we plan to do the screenshot?
+```
+
+### AI answer
+
+Minh kept the renderer and the API as they are (option A).
+
+**Screenshot tools.** The AI checked for screenshot tools and found none
+installed. The session is Wayland, so Minh takes the screenshots with GNOME's
+built-in tool.
+
+**Saved output.** It saved the plain-text output of every sample run, plus the
+CLI demos, to `samples/output/`, which covers the PDF's "sample input/output
+files".
+
+**README.** It added a Screenshots section that links
+`docs/screenshots/run_samples.png` and `docs/screenshots/cli_demos.png`.
+
+**Wrap-up steps it gave Minh:**
+
+1. Take the two screenshots.
+2. Copy them into `docs/screenshots/`.
+3. Fill in the takeaways.
+4. Export the raw session dump.
+5. Commit and push.
+
+### Personal Takeaway
+
+Finalizing the work and decide to wrap up
+
+
+---
+
+## Entry 23
+
+### Prompt
+
+```
+Can you help me do the screenshots for the run CLI demos.sh? I cannot do that because it's so long. I already had done the screenshot for run samples. And then can you also export the raw dump and then finish, like, do the AI lock.md updated for me?
+```
+
+### AI answer
+
+**Errors-only mode.** The AI added an `errors` mode to
+`tools/run_cli_demos.sh`. It runs only the rejected-input demos, which draw no
+maps:
+
+- E5: start on a wall.
+- E6: target outside the map.
+- E22: `--random` with one ground tile.
+- Two usage errors.
+
+The output is about 26 lines, so it fits one screenshot. The full run still
+covers all 11 demos. `samples/output/cli_demos.txt` was regenerated.
+
+**Raw dump.** The AI cannot run the `/export` slash command itself, so Minh
+runs it.
+
+**Personal Takeaways.** It left them for Minh, because the email requires them
+in Minh's own words.
+
+### Personal Takeaway
+
+Final step to make sure to have everything done

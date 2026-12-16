@@ -1,0 +1,2 @@
+map error: more than one start tile: (0, 0) and (1, 0)
+exit code: 1
