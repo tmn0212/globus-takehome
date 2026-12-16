@@ -114,6 +114,8 @@ def main():
         "wide_40x32.json": wide_40x32(),
     }
     docs = {name: to_riskylab(rows) for name, rows in good.items()}
+    g = [["#"] * 32 for _ in range(32)]; put(g, 4, 4, ".")
+    docs["one_ground_tile.json"] = to_riskylab(rows_of(g))  # E22 with --random
     docs["zero_tile_blocks.json"] = to_riskylab(zero_tile_blocks(), {"0": 0})
 
     # Broken maps: each must be rejected with exit code 1.

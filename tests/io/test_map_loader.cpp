@@ -119,6 +119,12 @@ static void test_rejections() {
     doc = make_map(); doc["canvas"]["width"] = 1000;
     assert(rejects(doc, "not a positive multiple"));               // E11
 
+    doc = make_map(); doc["canvas"]["width"] = 1024.5;
+    assert(rejects(doc, "'width' must be a whole number"));        // W1
+
+    doc = make_map(); doc["tilesets"][0]["tileheight"] = "32";
+    assert(rejects(doc, "'tileheight' must be a whole number"));   // W1
+
     doc = make_map(); doc["layers"][0]["data"][5] = nullptr;
     assert(rejects(doc, "not a number"));                          // E18
 
@@ -130,9 +136,25 @@ static void test_rejections() {
     doc = make_map(); doc["layers"] = json::array();
     assert(rejects(doc, "no layers"));
 
+    doc = make_map(); doc["layers"][0]["data"] = "abc";
+    assert(rejects(doc, "'data' must be a list of tile values, got string"));  // W3
+
+    doc = make_map(); doc["layers"][0]["tileset"] = "missing.png";
+    assert(rejects(doc, "layer uses tileset 'missing.png'"));      // W2
+
     bool threw = false;                                            // E20
     try { load_map_file("/no/such/file.json"); } catch (const MapError&) { threw = true; }
     assert(threw);
+}
+
+// The tile size comes from the tileset the layer names, not simply the first (W2).
+static void test_tileset_matched_by_name() {
+    json doc = make_map();
+    doc["tilesets"] = json::array({json{{"name", "ui.png"}, {"tilewidth", 16}, {"tileheight", 16}},
+                                   json{{"name", "world.png"}, {"tilewidth", 32}, {"tileheight", 32}}});
+    doc["layers"][0]["tileset"] = "world.png";
+    const Map m = load(doc);
+    assert(m.grid.width() == 32 && m.grid.height() == 32);  // 1024 / 32, not 1024 / 16
 }
 
 int main() {
@@ -141,6 +163,7 @@ int main() {
     test_missing_start_and_target_are_empty();
     test_non_square();
     test_picks_world_layer();
+    test_tileset_matched_by_name();
     test_rejections();
     std::cout << "test_map_loader: all passed\n";
     return 0;

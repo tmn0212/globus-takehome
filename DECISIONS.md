@@ -18,3 +18,5 @@ them; the research is recorded in `AI_LOG.md`.
 | D12 | Unknown tile values | Error: the map is refused. | Strict. A value the spec doesn't define is a broken map, not a guess. |
 | D13 | Which layer | The layer named `"world"`. If there is no such layer, layer 0. | The spec defines only one layer. |
 | D14 | Minimum map size | Maps smaller than 32x32 are rejected by the loader. The core `Grid` accepts any size, so unit tests can use tiny maps. | Enforces the PDF's "at least 32x32". |
+| D15 | Which tileset | The one whose `name` matches the layer's `tileset` field. If the layer names a tileset that does not exist, the map is rejected. A layer with no `tileset` field uses the first tileset. | Layer and tileset must correspond, so the tile size, and therefore the grid size, is right. Found in review as W2. |
+| D16 | Several problems in one file | Only the first problem is reported. The checks run in a fixed order: layer, tileset, size, minimum size, data, tiles. | Simple code, like a compiler stopping at the first error. Found in review as W4. |

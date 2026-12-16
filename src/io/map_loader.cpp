@@ -4,14 +4,17 @@
 //
 // File shape:
 //   layers[]   : one layer is used (named "world", else the first, D13)
+//     tileset  : name of the tileset this layer uses
 //     data[]   : width * height tile codes, row by row
-//   tilesets[0]: tilewidth, tileheight in pixels
+//   tilesets[] : the one whose name matches the layer's tileset (W2)
+//                gives tilewidth, tileheight in pixels
 //   canvas     : width, height in pixels
 // Grid size in tiles = canvas size / tile size.
 #include "pathfinder/io/map_loader.hpp"
 
 #include <cmath>
 #include <fstream>
+#include <limits>
 #include <string>
 #include <vector>
 
@@ -44,6 +47,35 @@ const json& pick_layer(const json& doc) {
     return layers.at(0);
 }
 
+// Picks the tileset the layer uses, matched by name (weak spot W2): the
+// layer's "tileset" field must equal a tileset's "name". A layer with no
+// "tileset" field uses the first tileset.
+const json& pick_tileset(const json& doc, const json& layer) {
+    const json& tilesets = doc.at("tilesets");
+    if (!tilesets.is_array() || tilesets.empty()) throw MapError("map has no tilesets");
+    if (!layer.contains("tileset")) return tilesets.at(0);
+
+    const std::string wanted = layer.at("tileset").get<std::string>();
+    for (const json& tileset : tilesets) {
+        if (tileset.value("name", "") == wanted) return tileset;
+    }
+    throw MapError("layer uses tileset '" + wanted + "', which is not in 'tilesets'");
+}
+
+// Reads a size field that must be a whole number that fits in an int.
+// get<int>() alone would silently turn 1024.5 into 1024 (weak spot W1).
+int read_int(const json& obj, const char* key) {
+    const json& v = obj.at(key);
+    if (!v.is_number_integer()) {
+        throw MapError(std::string("'") + key + "' must be a whole number, got " + v.dump());
+    }
+    const auto n = v.get<long long>();
+    if (n < std::numeric_limits<int>::min() || n > std::numeric_limits<int>::max()) {
+        throw MapError(std::string("'") + key + "' is out of range: " + v.dump());
+    }
+    return static_cast<int>(n);
+}
+
 // Divides a canvas size by a tile size, checking both are usable (E10, E11).
 int tiles_along(int canvas_px, int tile_px, const char* axis) {
     if (tile_px <= 0) {
@@ -61,21 +93,26 @@ int tiles_along(int canvas_px, int tile_px, const char* axis) {
 // Builds the Map from a parsed document. All JSON errors propagate to the
 // caller, which turns them into MapError.
 Map build_map(const json& doc) {
-    const json& tileset = doc.at("tilesets").at(0);
+    const json& layer = pick_layer(doc);
+    const json& tileset = pick_tileset(doc, layer);
     const json& canvas = doc.at("canvas");
-    const int width = tiles_along(canvas.at("width").get<int>(),
-                                  tileset.at("tilewidth").get<int>(), "width");
-    const int height = tiles_along(canvas.at("height").get<int>(),
-                                   tileset.at("tileheight").get<int>(), "height");
+    const int width = tiles_along(read_int(canvas, "width"), read_int(tileset, "tilewidth"),
+                                  "width");
+    const int height = tiles_along(read_int(canvas, "height"), read_int(tileset, "tileheight"),
+                                   "height");
     if (width < kMinMapSize || height < kMinMapSize) {  // D14
         throw MapError("map is " + std::to_string(width) + "x" + std::to_string(height) +
                        " tiles; the minimum is " + std::to_string(kMinMapSize) + "x" +
                        std::to_string(kMinMapSize));
     }
 
-    const json& data = pick_layer(doc).at("data");
+    const json& data = layer.at("data");
+    if (!data.is_array()) {  // W3: say what is wrong, not a meaningless count
+        throw MapError("layer 'data' must be a list of tile values, got " +
+                       std::string(data.type_name()));
+    }
     const auto expected = static_cast<std::size_t>(width) * static_cast<std::size_t>(height);
-    if (!data.is_array() || data.size() != expected) {  // E8
+    if (data.size() != expected) {  // E8
         throw MapError("layer data has " + std::to_string(data.size()) + " tiles; a " +
                        std::to_string(width) + "x" + std::to_string(height) + " map needs " +
                        std::to_string(expected));

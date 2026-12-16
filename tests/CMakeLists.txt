@@ -15,3 +15,6 @@ add_unit_test(test_bfs  core/test_bfs.cpp  pathfinder::core)
 add_unit_test(test_map_loader io/test_map_loader.cpp pathfinder::io nlohmann_json::nlohmann_json)
 target_compile_definitions(test_map_loader PRIVATE SAMPLE_DIR="${PROJECT_SOURCE_DIR}/samples")
 add_unit_test(test_render io/test_render.cpp pathfinder::io)
+
+# App tests: the command-line rules.
+add_unit_test(test_cli app/test_cli.cpp pathfinder::cli)
